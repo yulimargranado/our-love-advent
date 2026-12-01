@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌟 Our Love Advent 🌟</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'xmas-red': '#991B1B',
+                        'xmas-red-dark': '#7F1D1D',
+                        'xmas-green': '#065F46',
+                        'xmas-green-soft': '#2F5246',
+                        'xmas-gold': '#FBBF24',
+                        'xmas-cream': '#FFFBEB',
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: radial-gradient(circle at top, #FEF3C7 0%, #FDE68A 45%, #F5E6B8 100%);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .advent-door {
+            transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+            cursor: pointer;
+            box-shadow: 0 10px 18px -6px rgba(0, 0, 0, 0.22);
+            position: relative;
+            overflow: hidden;
+            border: 3px solid #FBBF24;
+        }
+
+        .advent-door:not(.locked):hover {
+            transform: translateY(-4px) scale(1.03);
+            box-shadow: 0 16px 24px -6px rgba(153, 27, 27, 0.35);
+        }
+
+        .birthday-door {
+            background: linear-gradient(135deg, #F59E0B 0%, #B45309 100%);
+            border: 3px solid #FFFBEB;
+            box-shadow: 0 12px 24px -6px rgba(180, 83, 9, 0.45);
+        }
+
+        .locked {
+            filter: saturate(0.55) brightness(0.95);
+            cursor: not-allowed;
+        }
+
+        .door-number {
+            font-size: clamp(1.75rem, 4vw, 2.75rem);
+            font-weight: 800;
+            color: #FFFBEB;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background-color: rgba(17, 24, 39, 0.78);
+            backdrop-filter: blur(4px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+            padding: 1rem;
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background-color: #FFFDF7;
+            max-width: 820px;
+            width: 100%;
+            max-height: 90vh;
+            border-radius: 1.5rem;
+            border: 2px solid #FBBF24;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow-y: auto;
+            transform: scale(0.94);
+            transition: transform 0.25s ease;
+        }
+
+        .modal-overlay.open .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-image {
+            width: 100%;
+            height: 100%;
+            min-height: 240px;
+            max-height: 55vh;
+            object-fit: cover;
+        }
+    </style>
+</head>
+<body class="text-gray-900">
+
+    <div class="container mx-auto px-4 py-8 sm:py-12">
+        <header class="text-center mb-8 sm:mb-12">
+            <div class="inline-block bg-white/75 backdrop-blur-sm px-4 py-1 rounded-full text-xs sm:text-sm font-semibold text-xmas-green mb-3 border border-xmas-gold/60">
+                ✨ 24 days of love + 1 very special day ✨
+            </div>
+            <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold text-xmas-red tracking-tight leading-tight">
+                <span>🎁</span> Our Love Advent <span>🎁</span>
+            </h1>
+            <p id="current-date-info" class="mt-4 text-base sm:text-xl text-xmas-red-dark font-semibold">
+                Today is <span id="display-date"></span> — <span id="display-day-status"></span>
+            </p>
+        </header>
+
+        <div id="advent-calendar" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 sm:gap-5 max-w-5xl mx-auto"></div>
+        <div id="birthday-section" class="max-w-md mx-auto mt-8 sm:mt-10"></div>
+    </div>
+
+    <div id="advent-modal" class="modal-overlay">
+        <div class="modal-content flex flex-col sm:flex-row">
+            <div class="sm:w-1/2 bg-stone-100">
+                <img id="modal-image" src="" alt="Surprise photo" class="modal-image">
+            </div>
+            <div class="p-6 sm:p-8 flex flex-col justify-between sm:w-1/2">
+                <div>
+                    <span id="modal-badge" class="inline-block text-xs uppercase tracking-wider font-bold text-xmas-green bg-emerald-50 px-3 py-1 rounded-full mb-3">
+                        Special Surprise
+                    </span>
+                    <h2 id="modal-day" class="text-2xl font-bold mb-4 text-xmas-red">Day X</h2>
+                    <p id="modal-phrase" class="text-lg sm:text-xl italic text-gray-800 leading-relaxed font-serif"></p>
+                </div>
+                <button onclick="closeModal()" class="mt-6 w-full bg-xmas-red hover:bg-xmas-green text-xmas-cream font-bold py-3 px-4 rounded-xl transition duration-200 shadow-md">
+                    Close and Return to Calendar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const CALENDAR_ENTRIES = [
+            { day: 1, phrase: "Having you in my life is the best gift destiny has ever given me, even before December begins.", imageUrl: "imagenes/dia01.jpg" },
+            { day: 2, phrase: "Whenever I smile for no apparent reason, there is almost always a thought of you behind it.", imageUrl: "imagenes/dia02.jpg" },
+            { day: 3, phrase: "I love how you make any ordinary day feel special just by being there.", imageUrl: "imagenes/dia03.jpg" },
+            { day: 4, phrase: "You are my favorite place to come back to after a long day.", imageUrl: "imagenes/dia04.jpg" },
+            { day: 5, phrase: "With you, I learned that real love shows in the little everyday details.", imageUrl: "imagenes/dia05.jpg" },
+            { day: 6, phrase: "No matter the distance or the time, I always feel like we're on the same team.", imageUrl: "imagenes/dia06.jpg" },
+            { day: 7, phrase: "Your voice holds the calm I sometimes need and the joy I always want to hear.", imageUrl: "imagenes/dia07.jpg" },
+            { day: 8, phrase: "Admiring you is as natural to me as wanting to take care of you and see you happy.", imageUrl: "imagenes/dia08.jpg" },
+            { day: 9, phrase: "If I had to choose all over again, I would choose you a thousand times without hesitating for a second.", imageUrl: "imagenes/dia09.jpg" },
+            { day: 10, phrase: "Thank you for making growing, dreaming, and making mistakes so much sweeter by your side.", imageUrl: "imagenes/dia10.jpg" },
+            { day: 11, phrase: "Sometimes I pause to look at what we've built together and feel nothing but gratitude.", imageUrl: "imagenes/dia11.jpg" },
+            { day: 12, phrase: "You are that beautiful coincidence that became my favorite certainty.", imageUrl: "imagenes/dia12.jpg" },
+            { day: 13, phrase: "I adore who you are and the way you light up every space you walk into.", imageUrl: "imagenes/dia13.jpg" },
+            { day: 14, phrase: "Today I'm sending you one of those long hugs that resets the soul.", imageUrl: "imagenes/dia14.jpg" },
+            { day: 15, phrase: "Loving also means knowing how to wait, stand by, and celebrate each other's steps; how lucky I am to do that with you.", imageUrl: "imagenes/dia15.jpg" },
+            { day: 16, phrase: "You are my peace in the middle of the noise and my spark whenever things look gray.", imageUrl: "imagenes/dia16.jpg" },
+            { day: 17, phrase: "Every memory with you is a treasure I hold close to my heart.", imageUrl: "imagenes/dia17.jpg" },
+            { day: 18, phrase: "I don't need grand stages to be happy; a simple plan with you is more than enough.", imageUrl: "imagenes/dia18.jpg" },
+            { day: 19, phrase: "Thank you for the way you love—so sincere, so uniquely yours, and so essential to me.", imageUrl: "imagenes/dia19.jpg" },
+            { day: 20, phrase: "May this month gift you as many lovely moments as you give me all year long.", imageUrl: "imagenes/dia20.jpg" },
+            { day: 21, phrase: "Time moves differently by your side: sometimes it flies, and other times it stays etched forever.", imageUrl: "imagenes/dia21.jpg" },
+            { day: 22, phrase: "You are my home, no matter what city or country we are in.", imageUrl: "imagenes/dia22.jpg" },
+            { day: 23, phrase: "How wonderful it is to walk through life knowing I can count on you and you on me.", imageUrl: "imagenes/dia23.jpg" },
+            { day: 24, phrase: "We close Advent with a full heart, knowing the best part of our story is still being written.", imageUrl: "imagenes/dia24.jpg" },
+            {
+                day: 28,
+                isBirthday: true,
+                phrase: "Happy birthday, my love! Today I celebrate your life, your smile, and how incredibly lucky I am to walk beside you. May this new year bring you everything you dream of. I love you.",
+                imageUrl: "imagenes/dia28.jpg"
+            }
+        ];
+
+        const calendarContainer = document.getElementById('advent-calendar');
+        const birthdaySection = document.getElementById('birthday-section');
+
+        const today = new Date();
+        const currentMonth = today.getMonth(); // 11 = December
+        const currentDay = today.getDate();
+
+        const UNLOCK_ALL_FOR_TESTING = false;
+
+        function isDoorUnlocked(dayNumber) {
+            if (UNLOCK_ALL_FOR_TESTING) return true;
+            return currentMonth === 11 && currentDay >= dayNumber;
+        }
+
+        function renderCalendar() {
+            calendarContainer.innerHTML = '';
+            birthdaySection.innerHTML = '';
+
+            CALENDAR_ENTRIES.forEach((item, index) => {
+                const unlocked = isDoorUnlocked(item.day);
+
+                if (item.isBirthday) {
+                    const bdayCard = document.createElement('div');
+                    bdayCard.classList.add(
+                        'advent-door',
+                        'birthday-door',
+                        'rounded-2xl',
+                        'p-5',
+                        'flex',
+                        'items-center',
+                        'justify-between',
+                        'text-xmas-cream'
+                    );
+
+                    if (!unlocked) {
+                        bdayCard.classList.add('locked');
+                    } else {
+                        bdayCard.setAttribute('onclick', `openModal(${index})`);
+                    }
+
+                    bdayCard.innerHTML = `
+                        <div class="flex items-center gap-4">
+                            <span class="door-number">28</span>
+                            <div>
+                                <p class="text-xs uppercase tracking-widest font-bold text-amber-200">December 28</p>
+                                <p class="text-lg sm:text-xl font-extrabold">🎂 Very Special Day 🎂</p>
+                            </div>
+                        </div>
+                        <span class="text-2xl">${unlocked ? '🎉' : '🔒'}</span>
+                    `;
+
+                    birthdaySection.appendChild(bdayCard);
+                } else {
+                    const door = document.createElement('div');
+                    door.classList.add(
+                        'advent-door',
+                        'flex',
+                        'items-center',
+                        'justify-center',
+                        'aspect-square',
+                        'rounded-2xl'
+                    );
+
+                    if (!unlocked) {
+                        door.classList.add('locked', 'bg-xmas-green-soft');
+                    } else {
+                        door.classList.add('bg-xmas-red');
+                        door.setAttribute('onclick', `openModal(${index})`);
+                    }
+
+                    door.innerHTML = `
+                        <span class="door-number">${item.day}</span>
+                        <span class="absolute top-2.5 right-2.5 text-base sm:text-lg drop-shadow">
+                            ${unlocked ? '✨' : '🔒'}
+                        </span>
+                    `;
+
+                    calendarContainer.appendChild(door);
+                }
+            });
+
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('display-date').textContent = today.toLocaleDateString('en-US', options);
+
+            const statusEl = document.getElementById('display-day-status');
+            if (currentMonth === 11) {
+                if (currentDay <= 24) {
+                    statusEl.textContent = `Day ${currentDay} of 24`;
+                } else if (currentDay < 28) {
+                    statusEl.textContent = `Advent complete! Counting down to Dec 28 🎂`;
+                } else if (currentDay === 28) {
+                    statusEl.textContent = `Happy Birthday, my love! 🎂🎉`;
+                } else {
+                    statusEl.textContent = `All memories unlocked ✨`;
+                }
+            } else {
+                statusEl.textContent = `It's not December yet 🤫`;
+            }
+        }
+
+        const modal = document.getElementById('advent-modal');
+        const modalImage = document.getElementById('modal-image');
+        const modalDay = document.getElementById('modal-day');
+        const modalPhrase = document.getElementById('modal-phrase');
+        const modalBadge = document.getElementById('modal-badge');
+
+        function openModal(index) {
+            const data = CALENDAR_ENTRIES[index];
+
+            modalImage.src = data.imageUrl;
+            modalImage.alt = data.isBirthday ? 'Birthday surprise photo' : `Surprise photo for day ${data.day}`;
+
+            if (data.isBirthday) {
+                modalBadge.textContent = '🎂 Birthday Edition';
+                modalDay.textContent = 'December 28 — Happy Birthday!';
+            } else {
+                modalBadge.textContent = 'Special Surprise';
+                modalDay.textContent = `Day ${data.day} of 24`;
+            }
+
+            modalPhrase.textContent = `“${data.phrase}”`;
+            modal.classList.add('open');
+        }
+
+        function closeModal() {
+            modal.classList.remove('open');
+            modalImage.src = '';
+            modalPhrase.textContent = '';
+        }
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+        });
+
+        window.onload = renderCalendar;
+    </script>
+</body>
+</html>
